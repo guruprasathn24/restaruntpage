@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Your Cart | Urban Foods</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="food-delivery.css">
+    <!-- Vue.js CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#ff6b35">
+    <style>
+        /* Cart page specific styles */
+        .cart-page {
+            padding: 2rem 0;
+            min-height: 60vh;
+        }
+
+        .back-to-menu {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #ff6b35;
+            text-decoration: none;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-to-menu:hover {
+            background: #fff5f2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.2);
+        }
+
+        .cart-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .cart-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .cart-items-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .cart-summary {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            height: fit-content;
+            position: sticky;
+            top: 2rem;
+        }
+
+        .cart-item-detail {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+
+        .cart-item-detail:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item-image {
+            width: 100px;
+            height: 100px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .cart-item-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .cart-item-restaurant {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .cart-item-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 0.5rem;
+        }
+
+        .remove-item {
+            color: #ff4757;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .remove-item:hover {
+            background-color: #ffeaea;
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .quantity-controls button {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s;
+        }
+
+        .quantity-controls button:hover {
+            background: #f8f8f8;
+        }
+
+        .quantity-controls .decrease {
+            color: #ff4757;
+        }
+
+        .quantity-controls .increase {
+            color: #2ed573;
+        }
+
+        .item-quantity {
+            font-weight: 600;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .item-total {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .summary-title {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            color: #555;
+        }
+
+        .summary-row.total {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #333;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #eee;
+        }
+
+        .discount-code {
+            display: flex;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .discount-code input {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .discount-code button {
+            padding: 0.8rem 1.5rem;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .discount-code button:hover {
+            background: #e55a2b;
+        }
+
+        .checkout-actions {
+            margin-top: 2rem;
+        }
+
+        .place-order-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .place-order-btn:hover {
+            background: #e55a2b;
+        }
+
+        .place-order-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+
+        .continue-shopping {
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .continue-shopping a {
+            color: #ff6b35;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .continue-shopping a:hover {
+            text-decoration: underline;
+        }
+
+        .empty-cart-page {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .empty-cart-icon {
+            font-size: 4rem;
+            color: #ddd;
+            margin-bottom: 1rem;
+        }
+
+        .empty-cart-message {
+            margin-bottom: 2rem;
+        }
+
+        .empty-cart-message h3 {
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-cart-message p {
+            color: #666;
+        }
+
+        .suggested-items {
+            margin-top: 3rem;
+            text-align: left;
+        }
+
+        .suggested-title {
+            margin-bottom: 1.5rem;
+            color: #333;
+        }
+
+        .suggested-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .suggested-item {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+
+        .suggested-item:hover {
+            transform: translateY(-4px);
+        }
+
+        .suggested-image {
+            width: 100%;
+            height: 120px;
+            overflow: hidden;
+        }
+
+        .suggested-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .suggested-content {
+            padding: 1rem;
+        }
+
+        .suggested-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .suggested-price {
+            color: #ff6b35;
+            font-weight: 600;
+        }
+
+        .cart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-header h3 {
+            font-size: 1.3rem;
+            color: #333;
+        }
+
+        .clear-cart-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: background-color 0.2s;
+        }
+
+        .clear-cart-btn:hover {
+            background: #ff2e43;
+        }
+
+        .delivery-info {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #eee;
+        }
+
+        /* Success notification styles */
+        .cart-notification {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            background: #2ed573;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(46, 213, 115, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            z-index: 10000;
+            animation: slideIn 0.3s ease-in-out;
+        }
+
+        .cart-notification.error {
+            background: #ff4757;
+            box-shadow: 0 4px 12px rgba(255, 71, 87, 0.3);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .cart-notification i {
+            font-size: 1.2rem;
+        }
+
+        .cart-notification span {
+            font-weight: 500;
+        }
+        
+        /* Added for "Browse Menu" button */
+        .profile-btn {
+            padding: 12px 24px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .profile-btn:hover {
+            background: #e55a2b;
+            transform: translateY(-2px);
+        }
+        
+        .profile-btn.primary {
+            background: #ff6b35;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Vue App Container -->
+    <div id="app">
+        <!-- Same Header as food-delivery.html -->
+        <header>
+            <div class="container">
+                <div class="header-content">
+                    <!-- Left section: Logo -->
+                    <div class="header-left">
+                        <a href="index.html" class="logo">
+                            <div class="logo-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <h1>Urban<span>Foods</span></h1>
+                        </a>
+                    </div>
+                    
+                    <!-- Center section: Search and Location -->
+                    <div class="header-center">
+                        <div class="search-container">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" class="search-bar" v-model="searchQuery" @input="filterFoodItems" 
+                                   placeholder="Search for restaurants, cuisines, or dishes..." 
+                                   aria-label="Search food items">
+                        </div>
+                        <div class="location">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div class="location-text">
+                                <span class="delivery-to">Delivery to</span>
+                                <span class="city">Coimbatore, Tamil Nadu</span>
+                            </div>
+                            <i class="fas fa-chevron-down location-dropdown"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Right section: User actions -->
+                    <div class="header-right">
+                        <div class="user-actions">
+                            <a href="#" class="action-link" @click.prevent="showHelp">
+                                <i class="far fa-question-circle"></i>
+                                <span>Help</span>
+                            </a>
+                            <a href="#" class="action-link" @click.prevent="toggleUserMenu">
+                                <i class="far fa-user"></i>
+                                <span>{{ currentUser }}</span>
+                            </a>
+                            <!-- User Menu Dropdown (EXACTLY SAME AS food-delivery.html) -->
+                            <div class="user-menu" v-if="showUserMenu" @click.stop>
+                                <div class="user-menu-header">
+                                    <i class="fas fa-user-circle"></i>
+                                    <div>
+                                        <strong>{{ currentUser }}</strong><br>
+                                        <small>{{ userEmail }}</small>
+                                    </div>
+                                </div>
+                                <div class="user-menu-item" @click="goToProfile">
+                                    <i class="fas fa-user"></i> My Profile
+                                </div>
+                                <div class="user-menu-item" @click="goToOrders">
+                                    <i class="fas fa-shopping-bag"></i> My Orders
+                                </div>
+                                <div class="user-menu-divider"></div>
+                                <div class="user-menu-item logout" @click="logout">
+                                    <i class="fas fa-sign-out-alt"></i> Logout
+                                </div>
+                            </div>
+                            <a href="cart.html" class="cart-icon">
+                                 <div class="cart-wrapper">
+                                 <i class="fas fa-shopping-cart"></i>
+                                 <span class="cart-count">{{ cartCount }}</span>
+                            </div>
+                                <span class="cart-text">Cart</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="container">
+            <!-- Cart Content -->
+            <div class="cart-page">
+                <!-- CHANGED: Back button now goes to food-delivery.html -->
+                <a href="food-delivery.html" class="back-to-menu">
+                    <i class="fas fa-arrow-left"></i> Back to Food Delivery
+                </a>
+                
+                <h2 class="section-title">Your Cart</h2>
+                
+                <div v-if="cart.length === 0" class="empty-cart-page">
+                    <div class="empty-cart-icon">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="empty-cart-message">
+                        <h3>Your cart is empty</h3>
+                        <p>Looks like you haven't added any items to your cart yet.</p>
+                    </div>
+                    <!-- CHANGED: Browse Menu button goes to food-delivery.html -->
+                    <button class="profile-btn primary" @click="goToFoodDelivery">
+                        <i class="fas fa-utensils"></i> Browse Food Menu
+                    </button>
+                    
+                    <div class="suggested-items" v-if="suggestedItems.length > 0">
+                        <h3 class="suggested-title">You might also like</h3>
+                        <div class="suggested-grid">
+                            <div v-for="item in suggestedItems" :key="item.id" class="suggested-item" @click="addToCartAndGo(item)">
+                                <div class="suggested-image">
+                                    <img :src="item.image" :alt="item.name">
+                                </div>
+                                <div class="suggested-content">
+                                    <div class="suggested-name">{{ item.name }}</div>
+                                    <div class="suggested-price">₹{{ item.price }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-else class="cart-container">
+                    <!-- Cart Items Section -->
+                    <div class="cart-items-section">
+                        <div class="cart-header">
+                            <h3>Cart Items ({{ cartCount }})</h3>
+                            <button class="clear-cart-btn" @click="clearCart">
+                                <i class="fas fa-trash"></i> Clear All
+                            </button>
+                        </div>
+                        
+                        <div v-for="item in cart" :key="item.id" class="cart-item-detail">
+                            <div class="cart-item-image">
+                                <img :src="item.image" :alt="item.name">
+                            </div>
+                            
+                            <div class="cart-item-details">
+                                <div class="cart-item-name">{{ item.name }}</div>
+                                <div class="cart-item-restaurant">{{ item.restaurant }}</div>
+                                <div class="cart-item-actions">
+                                    <button class="remove-item" @click="removeFromCart(item.id)">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </button>
+                                    <div class="quantity-controls">
+                                        <button class="decrease" @click="updateQuantity(item.id, -1)">-</button>
+                                        <span class="item-quantity">{{ item.quantity }}</span>
+                                        <button class="increase" @click="updateQuantity(item.id, 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="item-total">
+                                ₹{{ item.price * item.quantity }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Order Summary Section -->
+                    <div class="cart-summary">
+                        <h3 class="summary-title">Order Summary</h3>
+                        
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₹{{ cartSubtotal }}</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Delivery Fee</span>
+                            <span v-if="cartSubtotal > 299">FREE</span>
+                            <span v-else>₹40</span>
+                        </div>
+                        
+                        <div class="summary-row">
+                            <span>Platform Fee</span>
+                            <span>₹5</span>
+                        </div>
+                        
+                        <div class="summary-row" v-if="appliedDiscount">
+                            <span>Discount Applied</span>
+                            <span>-₹{{ appliedDiscount.amount }}</span>
+                        </div>
+                        
+                        <div class="discount-code">
+                            <input type="text" v-model="discountCode" placeholder="Enter discount code">
+                            <button @click="applyDiscount">Apply</button>
+                        </div>
+                        
+                        <div class="summary-row total">
+                            <span>Total Amount</span>
+                            <span>₹{{ cartTotal }}</span>
+                        </div>
+                        
+                        <div class="checkout-actions">
+                            <button class="place-order-btn" @click="placeOrder">
+                                Place Order - ₹{{ cartTotal }}
+                            </button>
+                            
+                            <div class="continue-shopping">
+                                <!-- CHANGED: Continue Shopping button goes to food-delivery.html -->
+                                <a href="food-delivery.html">
+                                    <i class="fas fa-arrow-left"></i> Continue Shopping
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="delivery-info">
+                            <p style="color: #666; font-size: 0.9rem;">
+                                <i class="fas fa-clock"></i> Estimated delivery time: 25-40 minutes
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <div class="container">
+                <div class="footer-content">
+                    <div class="footer-section">
+                        <h3>Urban Foods</h3>
+                        <p>Discover the best restaurants in your city. Order food online with fast delivery.</p>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Quick Links</h3>
+                        <ul>
+                            <li><a href="index.html">Home</a></li>
+                            <li><a href="food-delivery.html">Food Delivery</a></li>
+                            <li><a href="#">Offers</a></li>
+                            <li><a href="#">Help Center</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Contact Us</h3>
+                        <ul>
+                            <li><i class="fas fa-phone"></i> +91 98765 43210</li>
+                            <li><i class="fas fa-envelope"></i> support@urbanfoods.com</li>
+                            <li><i class="fas fa-map-marker-alt"></i> Coimbatore, Tamil Nadu</li>
+                        </ul>
+                    </div>
+                    <div class="footer-section">
+                        <h3>Follow Us</h3>
+                        <ul>
+                            <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+                            <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+                            <li><a href="#"><i class="fab fa-twitter"></i> Twitter</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="copyright">
+                    <p>&copy; 2024 Urban Foods. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script type="module">
+        import { userAuth, cartManager } from "./firebase-auth.js";
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    currentUser: "Guest",
+                    userEmail: "",
+                    showUserMenu: false,
+                    searchQuery: "",
+                    cart: [],
+                    discountCode: "",
+                    appliedDiscount: null,
+                    suggestedItems: [],
+                    cartCount: 0
+                };
+            },
+            computed: {
+                cartSubtotal() {
+                    return this.cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+                },
+                deliveryFee() {
+                    return this.cartSubtotal > 299 ? 0 : 40;
+                },
+                platformFee() {
+                    return 5;
+                },
+                cartTotal() {
+                    let total = this.cartSubtotal + this.deliveryFee + this.platformFee;
+                    if (this.appliedDiscount) {
+                        total -= this.appliedDiscount.amount;
+                    }
+                    return Math.max(0, total);
+                }
+            },
+            async mounted() {
+                // Initialize auth
+                await userAuth.init();
+                
+                // Get user data
+                this.currentUser = userAuth.getUsername() || "Guest";
+                this.userEmail = localStorage.getItem('userEmail') || 'guest@example.com';
+                
+                // Load cart
+                this.loadCart();
+                
+                // Load suggested items
+                this.loadSuggestedItems();
+                
+                // Close user menu when clicking outside
+                document.addEventListener("click", () => {
+                    this.showUserMenu = false;
+                });
+            },
+            methods: {
+                loadCart() {
+                    this.cart = cartManager.getCart();
+                    this.updateCartCount();
+                },
+                updateCartCount() {
+                    this.cartCount = this.cart.reduce((total, item) => total + item.quantity, 0);
+                    // Update cart count in header
+                    const cartCountElement = document.querySelector('.cart-count');
+                    if (cartCountElement) {
+                        cartCountElement.textContent = this.cartCount;
+                    }
+                },
+                loadSuggestedItems() {
+                    // In a real app, this would be an API call
+                    this.suggestedItems = [
+                        {
+                            id: 101,
+                            name: "Garlic Naan",
+                            price: 60,
+                            image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80",
+                            restaurant: "Tandoor House",
+                            category: "Breads"
+                        },
+                        {
+                            id: 102,
+                            name: "Chocolate Lava Cake",
+                            price: 120,
+                            image: "https://images.unsplash.com/photo-1624353365286-3f8d62dadadf?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80",
+                            restaurant: "Dessert Corner",
+                            category: "Desserts"
+                        },
+                        {
+                            id: 103,
+                            name: "Virgin Mojito",
+                            price: 80,
+                            image: "https://images.unsplash.com/photo-1621123328313-6e6c8c8f2e7b?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80",
+                            restaurant: "Cool Drinks",
+                            category: "Beverages"
+                        },
+                        {
+                            id: 104,
+                            name: "French Fries",
+                            price: 90,
+                            image: "https://images.unsplash.com/photo-1541592106381-b31e9677c0e5?ixlib=rb-1.2.1&auto=format&fit=crop&w=400&q=80",
+                            restaurant: "Fast Food Junction",
+                            category: "Snacks"
+                        }
+                    ];
+                },
+                addToCartAndGo(item) {
+                    const cartItem = {
+                        id: Date.now(),
+                        name: item.name,
+                        price: item.price,
+                        image: item.image,
+                        restaurant: item.restaurant,
+                        category: item.category,
+                        quantity: 1
+                    };
+                    
+                    cartManager.addToCart(cartItem);
+                    this.loadCart();
+                    this.showNotification(`${item.name} added to cart!`);
+                },
+                removeFromCart(itemId) {
+                    cartManager.removeFromCart(itemId);
+                    this.loadCart();
+                    this.showNotification("Item removed from cart!");
+                },
+                updateQuantity(itemId, change) {
+                    const item = this.cart.find(item => item.id === itemId);
+                    if (item) {
+                        const newQuantity = item.quantity + change;
+                        if (newQuantity > 0) {
+                            cartManager.updateQuantity(itemId, newQuantity);
+                        } else {
+                            cartManager.removeFromCart(itemId);
+                        }
+                        this.loadCart();
+                    }
+                },
+                clearCart() {
+                    if (confirm("Are you sure you want to clear your cart?")) {
+                        cartManager.clearCart();
+                        this.cart = [];
+                        this.updateCartCount();
+                        this.showNotification("Cart cleared!");
+                    }
+                },
+                applyDiscount() {
+                    if (this.discountCode === "URBAN50") {
+                        this.appliedDiscount = {
+                            code: "URBAN50",
+                            amount: 50
+                        };
+                        this.showNotification("Discount applied successfully!");
+                    } else if (this.discountCode === "FIRSTORDER") {
+                        this.appliedDiscount = {
+                            code: "FIRSTORDER",
+                            amount: 100
+                        };
+                        this.showNotification("Discount applied successfully!");
+                    } else if (this.discountCode === "WELCOME20") {
+                        this.appliedDiscount = {
+                            code: "WELCOME20",
+                            amount: Math.min(200, this.cartSubtotal * 0.2)
+                        };
+                        this.showNotification("20% discount applied!");
+                    } else {
+                        this.showNotification("Invalid discount code", "error");
+                    }
+                },
+                placeOrder() {
+                    if (this.cart.length === 0) return;
+                    
+                    // Check if user is logged in
+                    if (!userAuth.isLoggedIn()) {
+                        if (confirm("You need to login to place an order. Redirect to login page?")) {
+                            window.location.href = "Login.html";
+                        }
+                        return;
+                    }
+                    
+                    // In a real app, this would be an API call
+                    alert(`Order placed successfully! Total: ₹${this.cartTotal}\nYour food will arrive in 25-40 minutes.`);
+                    
+                    // Clear cart after order
+                    cartManager.clearCart();
+                    this.cart = [];
+                    this.appliedDiscount = null;
+                    this.discountCode = "";
+                    this.updateCartCount();
+                    
+                    // Show success notification
+                    this.showNotification("Order placed successfully!");
+                },
+                // NEW METHOD: Go to food delivery page
+                goToFoodDelivery() {
+                    window.location.href = "food-delivery.html";
+                },
+                // UPDATED: Go to menu (redirects to food-delivery.html)
+                goToMenu() {
+                    window.location.href = "food-delivery.html";
+                },
+                filterFoodItems() {
+                    // Search functionality
+                    if (this.searchQuery.trim()) {
+                        // Redirect to food-delivery page with search query
+                        window.location.href = `food-delivery.html?search=${encodeURIComponent(this.searchQuery)}`;
+                    }
+                },
+                toggleUserMenu(e) {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    this.showUserMenu = !this.showUserMenu;
+                },
+                showHelp() {
+                    alert("Help Center:\n\nContact support@urbanfoods.com\nCall: +91 98765 43210\n\nOur support team is available 24/7 to help you!");
+                    this.showUserMenu = false;
+                },
+                goToProfile() {
+                    window.location.href = "profile.html";
+                    this.showUserMenu = false;
+                },
+                goToOrders() {
+                    alert("Orders page coming soon!\n\nYou'll be able to view your order history and track current orders.");
+                    this.showUserMenu = false;
+                },
+                async logout() {
+                    if (confirm("Are you sure you want to logout?")) {
+                        await userAuth.logout();
+                        window.location.href = "index.html";
+                    }
+                },
+                showNotification(message, type = "success") {
+                    // Remove existing notifications
+                    const existingNotifications = document.querySelectorAll('.cart-notification');
+                    existingNotifications.forEach(notification => notification.remove());
+
+                    // Create notification element
+                    const notification = document.createElement("div");
+                    notification.className = `cart-notification ${type === 'error' ? 'error' : ''}`;
+                    notification.innerHTML = `
+                        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                        <span>${message}</span>
+                    `;
+
+                    // Add to body
+                    document.body.appendChild(notification);
+
+                    // Remove after 3 seconds
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.remove();
+                        }
+                    }, 3000);
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
